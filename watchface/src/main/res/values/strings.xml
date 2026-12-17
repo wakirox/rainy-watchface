@@ -29,6 +29,8 @@
     <string name="background_midnight">Midnight</string>
     <string name="background_plum">Plum</string>
     <string name="shade_setting">Shade</string>
+    <string name="shade_faint">Faint</string>
+    <string name="shade_dim">Dim</string>
     <string name="shade_subtle">Subtle</string>
     <string name="shade_deep">Deep</string>
     <string name="shade_medium">Medium</string>

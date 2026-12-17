@@ -29,6 +29,8 @@
             <ColorOption id="plum" displayName="background_plum" colors="#FF5E347B" />
         </ColorConfiguration>
         <ListConfiguration id="backgroundShade" displayName="shade_setting" defaultValue="deep">
+            <ListOption id="faint" displayName="shade_faint" />
+            <ListOption id="dim" displayName="shade_dim" />
             <ListOption id="subtle" displayName="shade_subtle" />
             <ListOption id="deep" displayName="shade_deep" />
             <ListOption id="medium" displayName="shade_medium" />
@@ -45,7 +47,7 @@
     </UserConfigurations>
     <Scene backgroundColor="#FF000000">
         <Group name="active_background" x="0" y="0" width="450" height="450">
-            <Transform target="alpha" value="([CONFIGURATION.backgroundShade] == &quot;subtle&quot;) ? 84 : (([CONFIGURATION.backgroundShade] == &quot;deep&quot;) ? 115 : (([CONFIGURATION.backgroundShade] == &quot;medium&quot;) ? 166 : (255)))" />
+            <Transform target="alpha" value="([CONFIGURATION.backgroundShade] == &quot;faint&quot;) ? 38 : (([CONFIGURATION.backgroundShade] == &quot;dim&quot;) ? 60 : (([CONFIGURATION.backgroundShade] == &quot;subtle&quot;) ? 84 : (([CONFIGURATION.backgroundShade] == &quot;deep&quot;) ? 115 : (([CONFIGURATION.backgroundShade] == &quot;medium&quot;) ? 166 : (255)))))" />
             <PartDraw name="active_background_fill" x="0" y="0" width="450" height="450">
                     <Rectangle x="0" y="0" width="450" height="450">
                         <Fill color="[CONFIGURATION.background.0]" />
@@ -455,7 +457,7 @@
                             </Rectangle>
                         </PartDraw>
                         <Group name="ambient_cover_tint_shade" x="0" y="80" width="450" height="156">
-                            <Transform target="alpha" value="([CONFIGURATION.backgroundShade] == &quot;subtle&quot;) ? 84 : (([CONFIGURATION.backgroundShade] == &quot;deep&quot;) ? 115 : (([CONFIGURATION.backgroundShade] == &quot;medium&quot;) ? 166 : (255)))" />
+                            <Transform target="alpha" value="([CONFIGURATION.backgroundShade] == &quot;faint&quot;) ? 38 : (([CONFIGURATION.backgroundShade] == &quot;dim&quot;) ? 60 : (([CONFIGURATION.backgroundShade] == &quot;subtle&quot;) ? 84 : (([CONFIGURATION.backgroundShade] == &quot;deep&quot;) ? 115 : (([CONFIGURATION.backgroundShade] == &quot;medium&quot;) ? 166 : (255)))))" />
                             <PartDraw name="ambient_cover_tint" x="0" y="0" width="450" height="156">
                                 <Rectangle x="0" y="0" width="450" height="156">
                                     <Fill color="[CONFIGURATION.background.0]" />

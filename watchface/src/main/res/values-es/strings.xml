@@ -28,6 +28,8 @@
     <string name="background_midnight">Medianoche</string>
     <string name="background_plum">Ciruela</string>
     <string name="shade_setting">Intensidad</string>
+    <string name="shade_faint">Mínimo</string>
+    <string name="shade_dim">Tenue</string>
     <string name="shade_subtle">Sutil</string>
     <string name="shade_deep">Oscuro</string>
     <string name="shade_medium">Medio</string>

@@ -28,6 +28,8 @@
     <string name="background_midnight">आधी रात</string>
     <string name="background_plum">आलूबुखारा</string>
     <string name="shade_setting">गहराई</string>
+    <string name="shade_faint">अति हल्का</string>
+    <string name="shade_dim">मंद</string>
     <string name="shade_subtle">हल्का</string>
     <string name="shade_deep">गहरा</string>
     <string name="shade_medium">मध्यम</string>

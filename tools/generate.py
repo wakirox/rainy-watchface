@@ -141,10 +141,12 @@ BACKGROUNDS = [
 ]
 DEFAULT_BACKGROUND = "midnight"
 ACTIVE_BACKGROUND = f"[CONFIGURATION.{BACKGROUND_SETTING}.0]"
-# How dark the active background is: alpha over the Scene's black, so any background colour can be dialled from
-# near-black ink to the full Tone 30 colour (HCT tones ~7.5, ~12, ~18.5, 30 across all nine colours).
+# How dark the active background is: alpha over the Scene's black, so any background colour can be dialled from a
+# near-black tint to the full Tone 30 colour (HCT tones ~2.5, ~4.5, ~7, ~11.5, ~18.5, 30 across all nine colours).
 SHADE_SETTING = "backgroundShade"
 BACKGROUND_SHADES = [
+    ("faint", 38),
+    ("dim", 60),
     ("subtle", 84),
     ("deep", 115),
     ("medium", 166),
@@ -263,13 +265,13 @@ BACKGROUND_NAMES = {  # the setting, then BACKGROUNDS in order
     "hi": ["पृष्ठभूमि", "काला", "बरगंडी", "मैजेंटा", "मिट्टी", "ज़ैतूनी", "सक्यूलेंट", "चीड़", "जंगली फूल", "आधी रात", "आलूबुखारा"],
 }
 SHADE_NAMES = {  # the setting, then BACKGROUND_SHADES in order
-    "en": ["Shade", "Subtle", "Deep", "Medium", "Bright"],
-    "it": ["Intensità", "Tenue", "Scuro", "Medio", "Vivace"],
-    "fr": ["Intensité", "Subtil", "Profond", "Moyen", "Vif"],
-    "es": ["Intensidad", "Sutil", "Oscuro", "Medio", "Vivo"],
-    "de": ["Intensität", "Dezent", "Dunkel", "Mittel", "Kräftig"],
-    "ro": ["Intensitate", "Subtil", "Închis", "Mediu", "Viu"],
-    "hi": ["गहराई", "हल्का", "गहरा", "मध्यम", "चमकीला"],
+    "en": ["Shade", "Faint", "Dim", "Subtle", "Deep", "Medium", "Bright"],
+    "it": ["Intensità", "Lieve", "Soffuso", "Tenue", "Scuro", "Medio", "Vivace"],
+    "fr": ["Intensité", "Léger", "Tamisé", "Subtil", "Profond", "Moyen", "Vif"],
+    "es": ["Intensidad", "Mínimo", "Tenue", "Sutil", "Oscuro", "Medio", "Vivo"],
+    "de": ["Intensität", "Schwach", "Gedimmt", "Dezent", "Dunkel", "Mittel", "Kräftig"],
+    "ro": ["Intensitate", "Fin", "Estompat", "Subtil", "Închis", "Mediu", "Viu"],
+    "hi": ["गहराई", "अति हल्का", "मंद", "हल्का", "गहरा", "मध्यम", "चमकीला"],
 }
 AMBIENT_NAMES = {
     "en": ["Always-on", "Light", "Bold"],

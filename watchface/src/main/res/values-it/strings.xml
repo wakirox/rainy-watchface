@@ -28,6 +28,8 @@
     <string name="background_midnight">Mezzanotte</string>
     <string name="background_plum">Prugna</string>
     <string name="shade_setting">Intensità</string>
+    <string name="shade_faint">Lieve</string>
+    <string name="shade_dim">Soffuso</string>
     <string name="shade_subtle">Tenue</string>
     <string name="shade_deep">Scuro</string>
     <string name="shade_medium">Medio</string>

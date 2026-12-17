@@ -28,6 +28,8 @@
     <string name="background_midnight">Miez de noapte</string>
     <string name="background_plum">Prună</string>
     <string name="shade_setting">Intensitate</string>
+    <string name="shade_faint">Fin</string>
+    <string name="shade_dim">Estompat</string>
     <string name="shade_subtle">Subtil</string>
     <string name="shade_deep">Închis</string>
     <string name="shade_medium">Mediu</string>
