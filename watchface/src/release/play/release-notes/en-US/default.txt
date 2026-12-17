@@ -1,1 +1,4 @@
-First release of the Rainy watch face for Wear OS.
+- Added a Shade setting with six background darkness levels (Faint to Bright).
+- Improved side arc complication bounds in the watch face editor for both Left wrist and Right wrist layouts.
+- Centered the circular complication layout for cleaner alignment.
+- Kept the bold clock style in always-on mode for smoother sleep/wake transitions.

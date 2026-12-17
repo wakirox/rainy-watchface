@@ -27,11 +27,14 @@
     <string name="background_wildflower">Fiordaliso</string>
     <string name="background_midnight">Mezzanotte</string>
     <string name="background_plum">Prugna</string>
+    <string name="shade_setting">Intensità</string>
+    <string name="shade_faint">Lieve</string>
+    <string name="shade_dim">Soffuso</string>
+    <string name="shade_subtle">Tenue</string>
+    <string name="shade_deep">Scuro</string>
+    <string name="shade_medium">Medio</string>
+    <string name="shade_bright">Vivace</string>
     <string name="orientation_setting">Orientamento</string>
     <string name="orientation_left_wrist">Polso sinistro</string>
-    <string name="orientation_straight">Dritto</string>
     <string name="orientation_right_wrist">Polso destro</string>
-    <string name="ambient_setting">Sempre attivo</string>
-    <string name="ambient_light">Leggero</string>
-    <string name="ambient_bold">Grassetto</string>
 </resources>

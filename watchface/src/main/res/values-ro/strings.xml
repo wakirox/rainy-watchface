@@ -27,11 +27,14 @@
     <string name="background_wildflower">Albăstrea</string>
     <string name="background_midnight">Miez de noapte</string>
     <string name="background_plum">Prună</string>
+    <string name="shade_setting">Intensitate</string>
+    <string name="shade_faint">Fin</string>
+    <string name="shade_dim">Estompat</string>
+    <string name="shade_subtle">Subtil</string>
+    <string name="shade_deep">Închis</string>
+    <string name="shade_medium">Mediu</string>
+    <string name="shade_bright">Viu</string>
     <string name="orientation_setting">Orientare</string>
     <string name="orientation_left_wrist">Încheietura stângă</string>
-    <string name="orientation_straight">Normal</string>
     <string name="orientation_right_wrist">Încheietura dreaptă</string>
-    <string name="ambient_setting">Mereu activ</string>
-    <string name="ambient_light">Subțire</string>
-    <string name="ambient_bold">Aldin</string>
 </resources>

@@ -27,11 +27,14 @@
     <string name="background_wildflower">Kornblume</string>
     <string name="background_midnight">Mitternacht</string>
     <string name="background_plum">Pflaume</string>
+    <string name="shade_setting">Intensität</string>
+    <string name="shade_faint">Schwach</string>
+    <string name="shade_dim">Gedimmt</string>
+    <string name="shade_subtle">Dezent</string>
+    <string name="shade_deep">Dunkel</string>
+    <string name="shade_medium">Mittel</string>
+    <string name="shade_bright">Kräftig</string>
     <string name="orientation_setting">Ausrichtung</string>
     <string name="orientation_left_wrist">Linkes Handgelenk</string>
-    <string name="orientation_straight">Gerade</string>
     <string name="orientation_right_wrist">Rechtes Handgelenk</string>
-    <string name="ambient_setting">Always-on</string>
-    <string name="ambient_light">Leicht</string>
-    <string name="ambient_bold">Fett</string>
 </resources>

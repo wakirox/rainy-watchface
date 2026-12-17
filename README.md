@@ -12,9 +12,9 @@ A Wear OS watch face that tells the time in words and answers one question: will
   watch's 12/24-hour setting.
 - The rain answer under the time: from the [Rainy](https://play.google.com/store/apps/details?id=app.wakirox.rainy)
   app's complication when it's installed ("London · DRY · Until 23:00"), from the watch's own weather otherwise.
-- Tilted for the left or the right wrist, or straight.
+- Tilted for the left or the right wrist.
 - Two arcs for any complication (steps and battery by default) and a circle (sunrise / sunset by default).
-- Ten text colours and ten backgrounds; always-on is black, light or bold.
+- Ten text colours and ten backgrounds with adjustable darkness (`Faint`, `Dim`, `Subtle`, `Deep`, `Medium`, `Bright`); always-on fades to a black background.
 
 It is a [Watch Face Format](https://developer.android.com/training/wearables/wff) face (version 5, so Wear OS 7 /
 API 37 and up): resources only, no code, no permissions, and nothing leaves the watch.
@@ -43,7 +43,7 @@ about ten minutes.
    type the code.
 6. **Connect.** Back on the Wireless debugging screen, the watch shows another address with a different port, under
    **IP address & Port**. Run `adb connect 192.168.x.x:41011` (that address).
-7. **Install.** Run `adb install rainy-watchface-1.0.0.apk` (the file's name). It prints `Success`.
+7. **Install.** Run `adb install rainy-watchface-1.1.0.apk` (the file's name). It prints `Success`.
 8. **Pick the face.** Long-press the watch face, swipe to the end, tap **Add**, and choose **Rainy**.
 9. **Turn wireless debugging off** again in Developer options: it uses battery.
 
