@@ -43,7 +43,7 @@ about ten minutes.
    type the code.
 6. **Connect.** Back on the Wireless debugging screen, the watch shows another address with a different port, under
    **IP address & Port**. Run `adb connect 192.168.x.x:41011` (that address).
-7. **Install.** Run `adb install rainy-watchface-1.0.0.apk` (the file's name). It prints `Success`.
+7. **Install.** Run `adb install rainy-watchface-1.1.0.apk` (the file's name). It prints `Success`.
 8. **Pick the face.** Long-press the watch face, swipe to the end, tap **Add**, and choose **Rainy**.
 9. **Turn wireless debugging off** again in Developer options: it uses battery.
 
