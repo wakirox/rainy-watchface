@@ -38,7 +38,4 @@
     <string name="orientation_setting">Orientation</string>
     <string name="orientation_left_wrist">Left wrist</string>
     <string name="orientation_right_wrist">Right wrist</string>
-    <string name="ambient_setting">Always-on</string>
-    <string name="ambient_light">Light</string>
-    <string name="ambient_bold">Bold</string>
 </resources>

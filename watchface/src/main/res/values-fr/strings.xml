@@ -37,7 +37,4 @@
     <string name="orientation_setting">Orientation</string>
     <string name="orientation_left_wrist">Poignet gauche</string>
     <string name="orientation_right_wrist">Poignet droit</string>
-    <string name="ambient_setting">Toujours activé</string>
-    <string name="ambient_light">Léger</string>
-    <string name="ambient_bold">Gras</string>
 </resources>

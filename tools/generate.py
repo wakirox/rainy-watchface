@@ -92,17 +92,14 @@ LANGUAGES = ["en", "it", "fr", "es", "de", "ro", "hi"]  # en is the fallback for
 DEFAULT_LANGUAGE = "en"
 
 # The voices: static cuts of Google Sans Flex (axes opsz 6-144, wdth 25-151, wght 1-1000, GRAD 0-100, ROND 0-100,
-# slnt -10-0). City: the words that carry the number. Filler: everything else. Time light: the City words in the
-# always-on setting's Light, the Filler's weight but wider, so they keep the City voice's widths (wdth 136: the City
-# words of every language within 5% of their bold width, 1.00 on the median) and the time doesn't shrink in ambient.
+# slnt -10-0). City: the words that carry the number. Filler: everything else.
 FONTS = {
     "rainy_time": dict(wght=800, wdth=125, ROND=30, opsz=34, GRAD=80, slnt=0),
     "rainy_filler": dict(wght=300, wdth=100, ROND=0, opsz=34, GRAD=80, slnt=0),
-    "rainy_time_light": dict(wght=300, wdth=136, ROND=30, opsz=34, GRAD=80, slnt=0),
 }
 FONT_UNICODES = [*range(0x20, 0x180), *range(0x218, 0x21C), 0x200B, *range(0x2010, 0x2028)]
 ZERO_WIDTH_SPACE = "\u200b"
-TIME_FONT, FILLER_FONT, TIME_LIGHT_FONT = "rainy_time", "rainy_filler", "rainy_time_light"
+TIME_FONT, FILLER_FONT = "rainy_time", "rainy_filler"
 # Without the Latin cuts (a language with other glyphs): the system font, these weights.
 SYSTEM_TIME_WEIGHT, SYSTEM_FILLER_WEIGHT = "EXTRA_BOLD", "LIGHT"
 
@@ -251,10 +248,6 @@ COLOR_NAMES = {
     "ro": ["Culoare", "Bujor", "Piatra lunii", "Iederă", "Porțelan", "Iris", "Lemongrass", "Jad", "Indigo", "Soare"],
     "hi": ["रंग", "पियोनी", "मूनस्टोन", "आइवी", "पोर्सलेन", "आइरिस", "लेमनग्रास", "जेड", "इंडिगो", "सूरज"],
 }
-# The always-on setting: Light (the default) sets the whole time at the Filler's weight while the watch is in ambient
-# mode (the City words in the Time light cut, same widths), fewer lit pixels and less burn-in; Bold keeps the face's look.
-AMBIENT_SETTING = "ambientStyle"
-AMBIENT_OPTIONS = ["light", "bold"]  # the first is the default
 BACKGROUND_NAMES = {  # the setting, then BACKGROUNDS in order
     "en": ["Background", "Black", "Burgundy", "Magenta", "Clay", "Olive", "Succulent", "Pine", "Wildflower", "Midnight", "Plum"],
     "it": ["Sfondo", "Nero", "Bordeaux", "Magenta", "Argilla", "Oliva", "Succulenta", "Pino", "Fiordaliso", "Mezzanotte", "Prugna"],
@@ -272,15 +265,6 @@ SHADE_NAMES = {  # the setting, then BACKGROUND_SHADES in order
     "de": ["Intensität", "Schwach", "Gedimmt", "Dezent", "Dunkel", "Mittel", "Kräftig"],
     "ro": ["Intensitate", "Fin", "Estompat", "Subtil", "Închis", "Mediu", "Viu"],
     "hi": ["गहराई", "अति हल्का", "मंद", "हल्का", "गहरा", "मध्यम", "चमकीला"],
-}
-AMBIENT_NAMES = {
-    "en": ["Always-on", "Light", "Bold"],
-    "it": ["Sempre attivo", "Leggero", "Grassetto"],
-    "fr": ["Toujours activé", "Léger", "Gras"],
-    "es": ["Siempre activa", "Fina", "Negrita"],
-    "de": ["Always-on", "Leicht", "Fett"],
-    "ro": ["Mereu activ", "Subțire", "Aldin"],
-    "hi": ["हमेशा चालू", "पतला", "मोटा"],
 }
 # The orientation setting's name and options, in TILTS order.
 TILT_NAMES = {
@@ -468,23 +452,21 @@ def needs_system_font(words: dict, cmap) -> bool:
 # ---------------------------------------------------------------------------------------------------------------------
 # The face
 
-def font_attrs(voice: str, size: float, system: bool, color=None, light=False) -> dict:
-    """light: the City words keep their colour and widths but take the Filler's weight (the always-on setting's Light)."""
-    heavy = voice == "time" and not light
-    color = color or (CITY if voice == "time" else FILLER)
+def font_attrs(voice: str, size: float, system: bool, color=None) -> dict:
+    heavy = voice == "time"
+    color = color or (CITY if heavy else FILLER)
     if system:
         return dict(family="SYNC_TO_DEVICE", size=fmt(size), weight=SYSTEM_TIME_WEIGHT if heavy else SYSTEM_FILLER_WEIGHT, color=color)
-    family = FILLER_FONT if voice != "time" else TIME_LIGHT_FONT if light else TIME_FONT
-    return dict(family=family, size=fmt(size), color=color)
+    return dict(family=TIME_FONT if heavy else FILLER_FONT, size=fmt(size), color=color)
 
 
-def line_fonts(runs, size: float, system: bool, indent: int, light=False) -> list:
+def line_fonts(runs, size: float, system: bool, indent: int) -> list:
     fonts = []
     for voice, expr, const in runs:
         if expr is None and not const:
             continue
         body = cdata(const) if expr is None else f'<Template>{cdata("%s")}<Parameter expression="{attr(expr)}" /></Template>'
-        fonts += tag("Font", font_attrs(voice, size, system, light=light), body, indent)
+        fonts += tag("Font", font_attrs(voice, size, system), body, indent)
     return fonts
 
 
@@ -559,37 +541,37 @@ def time_scale(words: dict, mode: str, measure: Measure) -> str:
     return expr
 
 
-def time_lines(words: dict, mode: str, system: bool, measure: Measure, name: str, indent: int, light=False) -> list:
-    """The two lines. Latin cuts: in a Group scaled by time_scale (light keeps the bold lines' scale, so the time
-    doesn't jump in size). System font (can't be measured here): each line shrinks on its own with isAutoSize."""
+def time_lines(words: dict, mode: str, system: bool, measure: Measure, name: str, indent: int) -> list:
+    """The two lines. Latin cuts: in a Group scaled by time_scale. System font (can't be measured here): each line
+    shrinks on its own with isAutoSize."""
     line1, line2 = line_runs(words, mode)
     h = TIME["line_height"]
     if system:
         parts = []
         for i, runs in enumerate((line1, line2)):
-            text = tag("Text", dict(align="CENTER", maxLines="1", isAutoSize="TRUE"), line_fonts(runs, TIME_SIZE, True, indent + 2, light), indent + 1)
+            text = tag("Text", dict(align="CENTER", maxLines="1", isAutoSize="TRUE"), line_fonts(runs, TIME_SIZE, True, indent + 2), indent + 1)
             parts += tag("PartText", dict(name=f"{name}_{i + 1}", x=fmt(C - TIME_WIDTH / 2), y=TIME["y"] + i * h, width=TIME_WIDTH, height=h), text, indent)
         return parts
     scale = time_scale(words, mode, measure)
     body = tag("Transform", dict(target="scaleX", value=scale), None, indent + 1)
     body += tag("Transform", dict(target="scaleY", value=scale), None, indent + 1)
     for i, runs in enumerate((line1, line2)):
-        text = tag("Text", dict(align="CENTER", maxLines="1"), line_fonts(runs, TIME_SIZE, False, indent + 3, light), indent + 2)
+        text = tag("Text", dict(align="CENTER", maxLines="1"), line_fonts(runs, TIME_SIZE, False, indent + 3), indent + 2)
         body += tag("PartText", dict(name=f"{name}_{i + 1}", x=0, y=i * h, width=TIME["width"], height=h), text, indent + 1)
     return tag("Group", dict(name=name, x=fmt(C - TIME["width"] / 2), y=TIME["y"], width=TIME["width"], height=2 * h,
                              pivotX="0.5", pivotY="0.5"), body, indent)
 
 
-def clock(all_words: dict, cmap, measure: Measure, light=False, indent=1) -> list:
+def clock(all_words: dict, cmap, measure: Measure, indent=1) -> list:
     """The two time lines, per language (live switch on [LANGUAGE_LOCALE_NAME]) and per 12/24-hour mode."""
-    prefix = "ambient_time" if light else "time"
+    prefix = "time"
 
     def language(lang, indent):
         words = all_words[lang]
         system = needs_system_font(words, cmap)
         modes = []
         for mode in ("24", "12"):
-            body = time_lines(words, mode, system, measure, f"{prefix}_{lang}_{mode}_lines", indent + 3, light)
+            body = time_lines(words, mode, system, measure, f"{prefix}_{lang}_{mode}_lines", indent + 3)
             modes.append(tag("Group", dict(name=f"{prefix}_{lang}_{mode}", x=0, y=0, width=SIZE, height=SIZE), body, indent + 2))
         cond = tag("Expressions", {}, tag("Expression", dict(name="h24"), cdata("[IS_24_HOUR_MODE]"), indent + 2), indent + 1)
         cond += tag("Compare", dict(expression="h24"), modes[0], indent + 1)
@@ -603,29 +585,6 @@ def clock(all_words: dict, cmap, measure: Measure, light=False, indent=1) -> lis
         body += tag("Compare", dict(expression=f"lang_{lang}"), wrap_group(f"{prefix}_{lang}", language(lang, indent + 3), indent + 2), indent + 1)
     body += tag("Default", {}, wrap_group(f"{prefix}_{DEFAULT_LANGUAGE}", language(DEFAULT_LANGUAGE, indent + 3), indent + 2), indent + 1)
     return tag("Condition", {}, body, indent)
-
-
-def ambient_clock(all_words: dict, cmap, measure: Measure) -> list:
-    """The always-on setting. Light: a Group drawn only in ambient mode (alpha 0, 255 in ambient) that covers the bold
-    time with a black band (see the tint below) and sets the time again in the light voice. Bold: nothing (the bold time stays). So the
-    time's expressions are in the face twice, not three times (a Variant can't depend on a setting)."""
-    top, height = TIME["y"], 2 * TIME["line_height"]
-    cover = tag("PartDraw", dict(name="ambient_cover", x=0, y=top, width=SIZE, height=height),
-                tag("Rectangle", dict(x=0, y=0, width=SIZE, height=height), tag("Fill", dict(color=BACKGROUND), None, 6), 5), 4)
-    # Over the black, the active background (at the chosen shade), gone in ambient: while the screen wakes, this Group
-    # fades out as the background fades in, and the band blends like the background around it (a black band alone shows
-    # as a dark stripe across the time for a moment).
-    tint_part = tag("PartDraw", dict(name="ambient_cover_tint", x=0, y=0, width=SIZE, height=height),
-                    tag("Rectangle", dict(x=0, y=0, width=SIZE, height=height), tag("Fill", dict(color=ACTIVE_BACKGROUND), None, 7), 6)
-                    + tag("Variant", dict(mode="AMBIENT", target="alpha", value="0"), None, 6), 5)
-    cover += tag("Group", dict(name="ambient_cover_tint_shade", x=0, y=top, width=SIZE, height=height),
-                 tag("Transform", dict(target="alpha", value=shade_expression()), None, 5) + tint_part, 4)
-    light = tag("Group", dict(name="ambient_time", x=0, y=0, width=SIZE, height=SIZE, alpha=0),
-                [*tag("Variant", dict(mode="AMBIENT", target="alpha", value="255"), None, 4), *cover, *clock(all_words, cmap, measure, light=True, indent=4)], 3)
-    # An option can't be empty: Bold gets an empty Group.
-    options = {"light": light, "bold": tag("Group", dict(name="ambient_bold", x=0, y=0, width=1, height=1), [], 3)}
-    return tag("ListConfiguration", dict(id=AMBIENT_SETTING),
-               [line for option in AMBIENT_OPTIONS for line in tag("ListOption", dict(id=option), options[option], 2)], 1)
 
 
 def wrap_group(name, children, indent):
@@ -1132,8 +1091,6 @@ def user_configurations() -> list:
     setting += tag("ColorConfiguration", dict(id=BACKGROUND_SETTING, displayName="background_setting", defaultValue=DEFAULT_BACKGROUND), backgrounds, 2)
     shades = [tag("ListOption", dict(id=sid, displayName=f"shade_{sid}"), None, 3)[0] for sid, _ in BACKGROUND_SHADES]
     setting += tag("ListConfiguration", dict(id=SHADE_SETTING, displayName="shade_setting", defaultValue=DEFAULT_SHADE), shades, 2)
-    ambient = [tag("ListOption", dict(id=option, displayName=f"ambient_{option}"), None, 3)[0] for option in AMBIENT_OPTIONS]
-    setting += tag("ListConfiguration", dict(id=AMBIENT_SETTING, displayName="ambient_setting", defaultValue=AMBIENT_OPTIONS[0]), ambient, 2)
     # Each orientation enables its own four slots (weather, circle, left arc, right arc).
     tilts = [tag("ListOption", dict(id=option, displayName=f"orientation_{option}", complicationSlotIds=f"{big} {bulb} {left} {right}"), None, 3)[0]
              for option, _, big, bulb, left, right in TILTS]
@@ -1185,7 +1142,7 @@ def watchface_xml(all_words: dict, cmap, measure: Measure) -> str:
     scene = active_background()
     scene += weather_rule()
     face = tag("Transform", dict(target="angle", value=tilt_expression()), None, 2)
-    face += date_arc() + clock(all_words, cmap, measure, indent=2) + ["    " + line for line in ambient_clock(all_words, cmap, measure)]
+    face += date_arc() + clock(all_words, cmap, measure, indent=2)
     face += weather_answer(2)
     scene += tag("Group", dict(name="turning", x=0, y=0, width=SIZE, height=SIZE, pivotX="0.5", pivotY="0.5"), face, 1)
     # Emit slots in v1.0.0's XML order (5, 6, _, _, 7, 8, 2, 3) so Wear OS preserves existing users' complication
@@ -1260,9 +1217,6 @@ def strings_xml(lang: str) -> str:
     tilt, *tilts = TILT_NAMES[lang]
     names["orientation_setting"] = tilt
     names.update({f"orientation_{option}": name for (option, *_), name in zip(TILTS, tilts, strict=True)})
-    ambient, *options = AMBIENT_NAMES[lang]
-    names["ambient_setting"] = ambient
-    names.update({f"ambient_{option}": name for option, name in zip(["light", "bold"], options, strict=True)})
     if lang == "en":
         names = {"watch_face_name": FACE_NAME, **names}
     lines = ['<?xml version="1.0" encoding="utf-8"?>', f"<!-- {GENERATED} -->", "<resources>"]

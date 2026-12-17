@@ -37,7 +37,4 @@
     <string name="orientation_setting">Orientare</string>
     <string name="orientation_left_wrist">Încheietura stângă</string>
     <string name="orientation_right_wrist">Încheietura dreaptă</string>
-    <string name="ambient_setting">Mereu activ</string>
-    <string name="ambient_light">Subțire</string>
-    <string name="ambient_bold">Aldin</string>
 </resources>

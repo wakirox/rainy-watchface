@@ -14,7 +14,7 @@ A Wear OS watch face that tells the time in words and answers one question: will
   app's complication when it's installed ("London · DRY · Until 23:00"), from the watch's own weather otherwise.
 - Tilted for the left or the right wrist.
 - Two arcs for any complication (steps and battery by default) and a circle (sunrise / sunset by default).
-- Ten text colours and ten backgrounds with adjustable darkness (`Faint`, `Dim`, `Subtle`, `Deep`, `Medium`, `Bright`); always-on is black, light or bold.
+- Ten text colours and ten backgrounds with adjustable darkness (`Faint`, `Dim`, `Subtle`, `Deep`, `Medium`, `Bright`); always-on fades to a black background.
 
 It is a [Watch Face Format](https://developer.android.com/training/wearables/wff) face (version 5, so Wear OS 7 /
 API 37 and up): resources only, no code, no permissions, and nothing leaves the watch.
