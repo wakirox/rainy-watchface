@@ -8,8 +8,7 @@ the words that carry the number (*marked* there) are set in the heavy City voice
 Under the time is the big slot (Rainy's LONG_TEXT by default, "RAIN · Until 18:00" under the city; without Rainy on
 the watch, the face's own answer from the system's weather, "RAIN · Until 18:00" under "14° Rain", see WEATHER_HOURS),
 under it a round slot (sunrise / sunset), the date along the top, and utility arcs at 9 and 3 o'clock (steps, battery
-by default; the user can change every slot). The face turns 25 degrees for the left or the right wrist, or stays straight (the
-Orientation setting, left wrist by default; see TILTS).
+by default; the user can change every slot). The face turns 25 degrees for the left or the right wrist (the Orientation setting, left wrist by default; see TILTS).
 
 Everything in watchface/src/main is written by this script, except res/drawable-nodpi/preview.png (a screenshot
 of the face, see tools/build.sh --preview): change the script or the words, never the output.
@@ -151,13 +150,13 @@ TIME_SIZE = 60  # size of the time lines before the scale that makes the longer 
 # minute, worked out here from the fonts), so both keep one size. The Group is far wider than the screen (every box
 # clips before it scales); TIME_WIDTH is how wide the longer line may end up.
 TIME = dict(y=80, line_height=78, width=1000)
-TIME_WIDTH = 370
+TIME_WIDTH = 362
 TIME_SCALE_STEP = 0.01  # scales are rounded down to this
 # The first line sits high, where the round screen narrows: its ends reached the side arcs' ends ("Sept heures" put
 # the right arc's end over its last letter like an accent). Its capitals' top corners stay within TIME_TOP_RADIUS of the
 # centre, at TIME_CAP_TOP below the line's box (measured on Wear OS 7); the Group scales around its centre, so a
 # smaller line also moves down. Clear of the arcs' tracks (radius 217 and out) and of their text near the ends.
-TIME_TOP_RADIUS = 195
+TIME_TOP_RADIUS = 191
 TIME_CAP_TOP = 14
 SLOT = dict(x=60, y=240, width=330, height=76)  # the big slot: title line + text line
 SLOT_TITLE = dict(y=0, height=28, size=24)
@@ -166,7 +165,7 @@ SLOT_TEXT = dict(y=28, height=46, size=34)
 # heavy RAIN word, the light rest) narrower than it draws, so a long one ("PLUIE · Jusqu'à 18:00") lost its first and
 # last letters at the slot's edges.
 SLOT_TEXT_MARGIN = 20
-ARC_TEXT_RADIUS = 206  # where curved text sits
+ARC_TEXT_RADIUS = 202  # where curved text sits
 ARC_TEXT_SIZE = 25
 # Long text ("Berlin RAIN · Until 18:00", the next event) is smaller and gets a wider part of the arc: about 25 letters.
 LONG_TEXT_SIZE = 20
@@ -177,49 +176,48 @@ ARC_TEXT_REACH = tuple(r * ARC_TEXT_SIZE / 21 for r in (-11, 10))
 # Text on the side arcs is centred on their middle, at 9 and 3 o'clock, clear of the chips the system puts at 6 o'clock
 # (Morning brief, a running timer...), in SIDE_TEXT_SPAN degrees.
 SIDE_TEXT_SPAN = 60
-# The side arcs' touch / editor outline band, from the edge inwards: it also clips the arc's drawing, so it holds the
-# text, and it stays clear of the circle (whose edge comes 191 px from the centre in every orientation).
-ARC_THICKNESS = 33
+# The side arcs' touch / editor outline band: inset from the circular screen edge (ARC_BOUND_SIZE = 440, outer radius
+# 220) so the Wear OS editor's 4 px outer outline stroke sits cleanly inside the 450 px bezel instead of getting cut off.
+# Thickness 32 puts the inner edge at radius 188 (editor outline at 184), holding all arc text/track/icon while staying
+# clear of the weather pill's editor outline (~180).
+ARC_BOUND_SIZE = 440
+ARC_THICKNESS = 32
+EDITOR_OUTLINE = 4
 # A progress or goal value also draws a track on the outer edge, outside the text (inside it the time lines and the big
 # slot's text come within a few pixels): the whole arc but INSET degrees at each end, the value's part in RAIN.
-TRACK = dict(radius=220, thickness=6, inset=4, alpha=70)
+TRACK = dict(radius=216, thickness=6, inset=4, alpha=70)
 # A range or goal without a title ("100", the battery) has the provider's icon instead, on the edge where the track
 # starts (the track then starts past it): the text stays centred, which it couldn't with the icon beside it, as the
 # face can't measure text. Plain text gets no icon: far from short text ("Mon") it would look stray. Gap in degrees.
-ARC_ICON = dict(size=18, radius=215, gap=3)
-# The utility arcs: (slot id, start, end in degrees clockwise from 12 o'clock, side, default provider, its type, and
-# optionally a provider to try first, with its type). 84 degrees each. Their drawing turns with the face (see TILTS),
-# but a slot's touch band can't turn and clips the slot's drawing: arc_band() widens it to hold the arc in every
-# orientation (check_layout() proves it, and that no band reaches another slot's drawing).
-# All arc text runs clockwise, tops outwards: the side arcs read bottom to top on the left, top to bottom on the right.
+ARC_ICON = dict(size=18, radius=210, gap=3)
+# The utility arcs: (start, end in degrees clockwise from 12 o'clock, side, default provider, its type, and
+# optionally a provider to try first, with its type). 84 degrees each. Each orientation has its own left and right arc
+# slots (see TILTS), so each BoundingArc matches the tilted arc tightly in the watch face editor.
 FITBIT_STEPS = "com.fitbit.FitbitMobile/com.fitbit.complications.offloadable.steps.OffloadableStepsComplicationDataSourceService"
 ARCS = [
     # Fitbit's steps (Pixel Watch) send the goal too; the system's step count is plain text.
-    (2, 228, 312, "left", "STEP_COUNT", "SHORT_TEXT", (FITBIT_STEPS, "GOAL_PROGRESS")),
-    (3, 48, 132, "right", "WATCH_BATTERY", "RANGED_VALUE"),
+    (228, 312, "left", "STEP_COUNT", "SHORT_TEXT", (FITBIT_STEPS, "GOAL_PROGRESS")),
+    (48, 132, "right", "WATCH_BATTERY", "RANGED_VALUE"),
 ]
-# The date on top ("Sun 11 Oct"): drawn by the face, not a slot (a face has at most 8 slots, and the orientations need
-# three copies of the weather slot and of the circle).
+# The date on top ("Sun 11 Oct"): drawn by the face, not a slot (a face has at most 8 slots, and the two orientations
+# use all 8 for weather, circle, left arc and right arc).
 DATE_ARC = (318, 402)
 # The round slot ("bulb") under the big one, between the side arcs (they leave 6 o'clock free, 132-228 degrees,
 # for it): sunrise / sunset by default. Its inner layout is drawn for BULB_DESIGN px and scaled to the circle.
 # A filled circle in the rain colour at background_alpha (out of 255), hidden in ambient (a lit disc on an always-on
 # screen); padding keeps the contents off its edge.
-BULB = dict(slot=4, cx=C, cy=366, size=100, padding=3, background_alpha=56)
+BULB = dict(cx=C, cy=366, size=100, padding=3, background_alpha=56)
 BULB_DESIGN = 62
-BIG_SLOT_ID = 0
 # The orientation setting: how far the face turns, clockwise, around its centre. On the left wrist (the default) a
 # forearm on a keyboard or a wheel points the watch's 3 o'clock away from you, so the face turns clockwise to stand
-# upright; the right wrist mirrors it. Everything turns, the side arcs too (their touch bands don't, see ARCS). Slot
-# positions are fixed when the face loads, so each orientation has its own weather slot and circle (slot ids: weather,
-# circle), turned with the slot's angle (its touch area turns too) and enabled by the setting (WFF 5); Straight keeps
-# the face's original ids, 0 and 4.
+# upright; the right wrist mirrors it. Slot positions are fixed when the face loads, so each orientation has its own
+# four slots (weather, circle, left arc, right arc = 8 slots total, WFF's maximum) enabled by the setting (WFF 5).
+# Left wrist keeps its v1.0.0 slot ids (5, 6, 2, 3) so existing users preserve their complications.
 TILT_DEGREES = 25
 TILT_SETTING = "orientation"
-TILTS = [  # (option id, angle, weather slot id, circle slot id); the first is the default
-    ("left_wrist", TILT_DEGREES, 5, 6),
-    ("straight", 0, BIG_SLOT_ID, BULB["slot"]),
-    ("right_wrist", -TILT_DEGREES, 7, 8),
+TILTS = [  # (option id, angle, weather slot id, circle slot id, left arc slot id, right arc slot id); first is default
+    ("left_wrist", TILT_DEGREES, 5, 6, 2, 3),
+    ("right_wrist", -TILT_DEGREES, 7, 8, 9, 10),
 ]
 RAINY_PROVIDER = "app.wakirox.rainy/app.wakirox.rainy.rainywear.presentation.complication.CustomComplicationDataSourceService"
 
@@ -267,13 +265,13 @@ AMBIENT_NAMES = {
 }
 # The orientation setting's name and options, in TILTS order.
 TILT_NAMES = {
-    "en": ["Orientation", "Left wrist", "Straight", "Right wrist"],
-    "it": ["Orientamento", "Polso sinistro", "Dritto", "Polso destro"],
-    "fr": ["Orientation", "Poignet gauche", "Normale", "Poignet droit"],
-    "es": ["Orientación", "Muñeca izquierda", "Recta", "Muñeca derecha"],
-    "de": ["Ausrichtung", "Linkes Handgelenk", "Gerade", "Rechtes Handgelenk"],
-    "ro": ["Orientare", "Încheietura stângă", "Normal", "Încheietura dreaptă"],
-    "hi": ["दिशा", "बायाँ हाथ", "सीधा", "दायाँ हाथ"],
+    "en": ["Orientation", "Left wrist", "Right wrist"],
+    "it": ["Orientamento", "Polso sinistro", "Polso destro"],
+    "fr": ["Orientation", "Poignet gauche", "Poignet droit"],
+    "es": ["Orientación", "Muñeca izquierda", "Muñeca derecha"],
+    "de": ["Ausrichtung", "Linkes Handgelenk", "Rechtes Handgelenk"],
+    "ro": ["Orientare", "Încheietura stângă", "Încheietura dreaptă"],
+    "hi": ["दिशा", "बायाँ हाथ", "दायाँ हाथ"],
 }
 FACE_NAME = "Rainy"
 GENERATED = "Generated by tools/generate.py: edit that script or tools/time_words.json, not this file."
@@ -861,7 +859,7 @@ def weather_answer(indent: int) -> list:
                 tag("Launch", dict(target=WEATHER_APP), None, indent + 3)
                 + tag("Condition", {}, answer_body, indent + 3) + tag("Variant", dict(mode="AMBIENT", target="alpha", value="190"), None, indent + 3), indent + 2)
     # Only the selected orientation's slot counts: the others are off, and their References may keep old values.
-    silent = "(" + by_orientation(lambda option, angle, big, bulb: " + ".join(f"[REFERENCE.{weather_drawn(big, kind)}]" for kind in WEATHER_KINDS)) + ") == 0"
+    silent = "(" + by_orientation(lambda option, angle, big, *_: " + ".join(f"[REFERENCE.{weather_drawn(big, kind)}]" for kind in WEATHER_KINDS)) + ") == 0"
     body = tag("Expressions", {}, tag("Expression", dict(name="silent"), cdata(silent), indent + 2), indent + 1)
     body += tag("Compare", dict(expression="silent"), group, indent + 1)
     return tag("Condition", {}, body, indent)
@@ -886,7 +884,7 @@ def weather_drawn(slot_id, kind) -> str:
     return f"weather_drawn_{slot_id}_{kind.lower()}"
 
 
-def big_slot(slot_id=BIG_SLOT_ID, angle=0, option="") -> list:
+def big_slot(slot_id, angle, option) -> list:
     w, h = SLOT["width"], SLOT["height"]
     x, y = turned(SLOT["x"], SLOT["y"], w, h, angle)
     # Rainy's complication; without Rainy on the watch, no provider: the system then sends the slot no data (NO_DATA,
@@ -919,23 +917,25 @@ def icon_degrees() -> float:
     return TRACK["inset"] + math.degrees(ARC_ICON["size"] / ARC_ICON["radius"]) + ARC_ICON["gap"]
 
 
-def arc_icon(start, end, indent) -> list:
-    """An arc's icon (the provider's: battery...), on the edge at the arc's start, turned like the text there: tops
-    outwards, or inwards in the orientations where the text runs counter-clockwise (see flipped_tilts)."""
+def arc_direction(middle, angle) -> str:
+    """Clockwise, or counter-clockwise (tops inwards) when turned past sideways so text never reads upside down:
+    the right arc on the left wrist, the left arc on the right wrist."""
+    return "COUNTER_CLOCKWISE" if angle and abs((middle + angle + 180) % 360 - 180) > 90 else "CLOCKWISE"
+
+
+def arc_icon(start, end, indent, direction="CLOCKWISE") -> list:
+    """An arc's icon (the provider's: battery...), on the edge at the arc's start, turned like the text there."""
     r, size = ARC_ICON["radius"], ARC_ICON["size"]
     degrees = start + TRACK["inset"] + math.degrees(size / 2 / r)
     a = math.radians(degrees)
     x, y = C + r * math.sin(a) - size / 2, C - r * math.cos(a) - size / 2
-
-    def part(turn, indent):
-        return tag("PartImage", dict(x=round(x), y=round(y), width=size, height=size, pivotX="0.5", pivotY="0.5",
-                                     angle=fmt(degrees + turn), tintColor=FILLER),
-                   tag("Image", dict(resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"), None, indent + 2), indent + 1)
-
-    return by_direction((start + end) / 2, lambda direction, i: part(0 if direction == "CLOCKWISE" else 180, i), indent, "icon")
+    turn = 0 if direction == "CLOCKWISE" else 180
+    return tag("PartImage", dict(x=round(x), y=round(y), width=size, height=size, pivotX="0.5", pivotY="0.5",
+                                 angle=fmt(degrees + turn), tintColor=FILLER),
+               tag("Image", dict(resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"), None, indent + 2), indent + 1)
 
 
-def arc_text(start, end, side, expressions, indent, size=ARC_TEXT_SIZE, span=SIDE_TEXT_SPAN) -> list:
+def arc_text(start, end, side, expressions, indent, size=ARC_TEXT_SIZE, span=SIDE_TEXT_SPAN, direction="CLOCKWISE") -> list:
     """Curved text, centred: (voice, expression) runs; the "day" voice is the filler's colour in the time's font."""
     fonts = []
     for voice, expr in expressions:
@@ -944,37 +944,11 @@ def arc_text(start, end, side, expressions, indent, size=ARC_TEXT_SIZE, span=SID
         fonts += tag("Font", dict(family=family, size=fmt(size), color=color),
                      f'<Template>{cdata("%s")}<Parameter expression="{attr(expr)}" /></Template>', indent + 3)
     d = ARC_TEXT_RADIUS * 2
-    middle = (start + end) / 2
     start, end = text_span(start, end, side, span)
-
-    def part(direction, indent):
-        a, b = (start, end) if direction == "CLOCKWISE" else (end, start)
-        tc = dict(centerX=fmt(C), centerY=fmt(C), width=fmt(d), height=fmt(d), startAngle=fmt(a), endAngle=fmt(b),
-                  direction=direction, align="CENTER", ellipsis="TRUE")
-        return tag("PartText", dict(x=0, y=0, width=SIZE, height=SIZE), tag("TextCircular", tc, fonts, indent + 2), indent + 1)
-
-    return by_direction(middle, part, indent, "text")
-
-
-def by_direction(middle, part, indent, name) -> list:
-    """part(direction, indent) clockwise; or, when turned past sideways it would read upside down, also
-    counter-clockwise (tops inwards), the orientation setting picking one by alpha."""
-    flips = flipped_tilts(middle)
-    if not flips:
-        return part("CLOCKWISE", indent)
-    flipped = " || ".join(f'[CONFIGURATION.{TILT_SETTING}] == "{option}"' for option in flips)
-    out = []
-    for direction, shown in (("CLOCKWISE", "0 : 255"), ("COUNTER_CLOCKWISE", "255 : 0")):
-        alpha = tag("Transform", dict(target="alpha", value=f"({flipped}) ? {shown}"), None, indent + 2)
-        out += tag("Group", dict(name=f"arc_{name}_{direction.lower()}", x=0, y=0, width=SIZE, height=SIZE),
-                   alpha + ["    " + line for line in part(direction, indent)], indent + 1)
-    return out
-
-
-def flipped_tilts(middle) -> list:
-    """The tilted orientations in which clockwise text centred at [middle] degrees would turn past sideways
-    (its tops more than 90 degrees from up): the right arc on the left wrist, the left arc on the right wrist."""
-    return [option for option, angle, _, _ in TILTS if angle and abs((middle + angle + 180) % 360 - 180) > 90]
+    a, b = (start, end) if direction == "CLOCKWISE" else (end, start)
+    tc = dict(centerX=fmt(C), centerY=fmt(C), width=fmt(d), height=fmt(d), startAngle=fmt(a), endAngle=fmt(b),
+              direction=direction, align="CENTER", ellipsis="TRUE")
+    return tag("PartText", dict(x=0, y=0, width=SIZE, height=SIZE), tag("TextCircular", tc, fonts, indent + 2), indent + 1)
 
 
 # How far a value has come, 0 to 1 (0 when the provider sends no range or no target).
@@ -1035,25 +1009,22 @@ def arc_points(start, end) -> list:
     return points
 
 
-def arc_cap() -> float:
-    """How far, in degrees, a touch band's round end may reach past its end angle (or short of it), at its inner edge."""
-    return math.degrees(ARC_THICKNESS / 2 / (C - ARC_THICKNESS))
-
-
-def arc_band(start, end) -> tuple:
-    """A side arc's touch band: what the arc draws, turned to either side by TILT_DEGREES, and the band's round ends."""
+def arc_band(start, end, angle) -> tuple:
+    """A side arc's touch / editor band in one orientation: tightly wraps everything the arc draws (with round caps
+    extending past startAngle / endAngle on Wear OS 7)."""
     middle = (start + end) / 2
     offsets = [(math.degrees(math.atan2(x - C, C - y)) - middle + 180) % 360 - 180 for x, y in arc_points(start, end)]
-    margin = TILT_DEGREES + arc_cap()
-    return math.floor(middle + min(offsets) - margin), math.ceil(middle + max(offsets) + margin)
+    return math.floor(middle + min(offsets) + angle), math.ceil(middle + max(offsets) + angle)
 
 
-def arc_slot(slot_id, start, end, side, provider, provider_type, primary=(None, None)) -> list:
+def arc_slot(slot_id, start, end, side, provider, provider_type, primary=(None, None), angle=0, option="") -> list:
     body = tag("DefaultProviderPolicy", dict(defaultSystemProvider=provider, defaultSystemProviderType=provider_type,
                                              primaryProvider=primary[0], primaryProviderType=primary[1]), None, 2)
-    band = arc_band(start, end)
-    body += tag("BoundingArc", dict(centerX=fmt(C), centerY=fmt(C), width=SIZE, height=SIZE, thickness=ARC_THICKNESS,
-                                    startAngle=fmt(band[0]), endAngle=fmt(band[1]), isRoundEdge="TRUE"), None, 2)
+    band = arc_band(start, end, angle)
+    body += tag("BoundingArc", dict(centerX=fmt(C), centerY=fmt(C), width=ARC_BOUND_SIZE, height=ARC_BOUND_SIZE,
+                                    thickness=ARC_THICKNESS, startAngle=fmt(band[0]), endAngle=fmt(band[1]),
+                                    direction="CLOCKWISE", isRoundEdge="TRUE"), None, 2)
+    direction = arc_direction((start + end) / 2, angle)
     # The title and the value ("Thu Oct 8", "Steps 5,910"). Long text ("Berlin RAIN · Until 17:00", the next event) has
     # no room for a title: the text alone, smaller and wider, cut short with an ellipsis. A 0-100 value gets its "%"
     # (the watch battery sends a bare "100"); a range or a goal draws the track, which shows how far it has come (a
@@ -1078,24 +1049,25 @@ def arc_slot(slot_id, start, end, side, provider, provider_type, primary=(None, 
                    + tag("Expression", dict(name="valued"), cdata(f"textLength({text}) > 0"), 4), 3)
         if kind == "LONG_TEXT":
             cond += tag("Compare", dict(expression="valued"),
-                        arc_text(start, end, side, [("time", text)], 3, size=LONG_TEXT_SIZE, span=LONG_TEXT_SPAN), 3)
+                        arc_text(start, end, side, [("time", text)], 3, size=LONG_TEXT_SIZE, span=LONG_TEXT_SPAN, direction=direction), 3)
         else:
-            cond += tag("Compare", dict(expression="titled"), track(4) + arc_text(start, end, side, with_title + end_runs, 3), 3)
-            iconed = track(4, after_icon=True) + arc_icon(start, end, 3) if kind in PROGRESS else []
-            cond += tag("Compare", dict(expression="valued"), iconed + arc_text(start, end, side, [("time", text)] + end_runs, 3), 3)
+            cond += tag("Compare", dict(expression="titled"), track(4) + arc_text(start, end, side, with_title + end_runs, 3, direction=direction), 3)
+            iconed = track(4, after_icon=True) + arc_icon(start, end, 3, direction=direction) if kind in PROGRESS else []
+            cond += tag("Compare", dict(expression="valued"), iconed + arc_text(start, end, side, [("time", text)] + end_runs, 3, direction=direction), 3)
             if kind in PROGRESS:
                 cond += tag("Default", {}, iconed, 3)
-        # Turned with the face, around its centre (the slot is the whole face).
-        content = tag("Group", dict(name=f"arc_{side}_{kind.lower()}", x=0, y=0, width=SIZE, height=SIZE, pivotX="0.5", pivotY="0.5"),
-                      tag("Transform", dict(target="angle", value=tilt_expression()), None, 4) + ["    " + line for line in tag("Condition", {}, cond, 2)], 3)
+        # Turned with this orientation, around the face's centre (the slot is the whole face).
+        content = tag("Group", dict(name=f"arc_{side}{option}_{kind.lower()}", x=0, y=0, width=SIZE, height=SIZE,
+                                    **turn_attrs(angle)),
+                      ["    " + line for line in tag("Condition", {}, cond, 2)], 3)
         body += tag("Complication", dict(type=kind), content, 2)
     body += tag("Complication", dict(type="EMPTY"), [], 2)
     body += tag("Variant", dict(mode="AMBIENT", target="alpha", value="170"), None, 2)
-    return tag("ComplicationSlot", dict(slotId=slot_id, name=f"arc_{side}", displayName=f"slot_{side}", x=0, y=0, width=SIZE, height=SIZE,
+    return tag("ComplicationSlot", dict(slotId=slot_id, name=f"arc_{side}{option}", displayName=f"slot_{side}", x=0, y=0, width=SIZE, height=SIZE,
                                         supportedTypes="GOAL_PROGRESS RANGED_VALUE SHORT_TEXT LONG_TEXT EMPTY", isCustomizable="TRUE"), body, 1)
 
 
-def bulb_slot(slot_id=BULB["slot"], angle=0, option="") -> list:
+def bulb_slot(slot_id, angle, option) -> list:
     s = BULB["size"]
     x, y = turned(BULB["cx"] - s / 2, BULB["cy"] - s / 2, s, s, angle)
     body = tag("DefaultProviderPolicy", dict(defaultSystemProvider="SUNRISE_SUNSET", defaultSystemProviderType="SHORT_TEXT"), None, 2)
@@ -1147,9 +1119,9 @@ def user_configurations() -> list:
     setting += tag("ColorConfiguration", dict(id=BACKGROUND_SETTING, displayName="background_setting", defaultValue=DEFAULT_BACKGROUND), backgrounds, 2)
     ambient = [tag("ListOption", dict(id=option, displayName=f"ambient_{option}"), None, 3)[0] for option in AMBIENT_OPTIONS]
     setting += tag("ListConfiguration", dict(id=AMBIENT_SETTING, displayName="ambient_setting", defaultValue=AMBIENT_OPTIONS[0]), ambient, 2)
-    # Each orientation enables its own weather slot and circle (the side arcs are in no option: always on).
-    tilts = [tag("ListOption", dict(id=option, displayName=f"orientation_{option}", complicationSlotIds=f"{big} {bulb}"), None, 3)[0]
-             for option, _, big, bulb in TILTS]
+    # Each orientation enables its own four slots (weather, circle, left arc, right arc).
+    tilts = [tag("ListOption", dict(id=option, displayName=f"orientation_{option}", complicationSlotIds=f"{big} {bulb} {left} {right}"), None, 3)[0]
+             for option, _, big, bulb, left, right in TILTS]
     setting += tag("ListConfiguration", dict(id=TILT_SETTING, displayName="orientation_setting", defaultValue=TILTS[0][0]), tilts, 2)
     return tag("UserConfigurations", {}, setting, 1)
 
@@ -1163,7 +1135,7 @@ def date_arc() -> list:
 
 
 def by_orientation(value) -> str:
-    """value(option, angle, weather slot id, circle slot id) (an expression) in the selected orientation, read from
+    """value(option, angle, weather, circle, left arc, right arc) (an expression) in the selected orientation, read from
     the setting itself. (Not from References published by Groups in the options: on a Pixel Watch 4 they kept the
     values of options no longer drawn after the face editor, and the face turned by their sum.)"""
     *others, last = TILTS
@@ -1174,7 +1146,7 @@ def by_orientation(value) -> str:
 
 
 def tilt_expression() -> str:
-    return by_orientation(lambda option, angle, big, bulb: str(angle))
+    return by_orientation(lambda option, angle, *_: str(angle))
 
 
 def active_background() -> list:
@@ -1191,11 +1163,19 @@ def watchface_xml(all_words: dict, cmap, measure: Measure) -> str:
     face += date_arc() + clock(all_words, cmap, measure, indent=2) + ["    " + line for line in ambient_clock(all_words, cmap, measure)]
     face += weather_answer(2)
     scene += tag("Group", dict(name="turning", x=0, y=0, width=SIZE, height=SIZE, pivotX="0.5", pivotY="0.5"), face, 1)
-    for option, angle, big, bulb in TILTS:
-        scene += big_slot(big, angle, "" if not angle else f"_{option}")
-        scene += bulb_slot(bulb, angle, "" if not angle else f"_{option}")
-    for a in ARCS:
-        scene += arc_slot(*a)
+    # Emit slots in v1.0.0's XML order (5, 6, _, _, 7, 8, 2, 3) so Wear OS preserves existing users' complication
+    # assignments across updates: left_wrist's arcs keep indices 6-7 (slotIds 2, 3), right_wrist's new arcs take 2-3.
+    by_opt = {opt: (angle, big, bulb, left, right) for opt, angle, big, bulb, left, right in TILTS}
+    lw_angle, lw_big, lw_bulb, lw_left, lw_right = by_opt["left_wrist"]
+    rw_angle, rw_big, rw_bulb, rw_left, rw_right = by_opt["right_wrist"]
+    scene += big_slot(lw_big, lw_angle, "_left_wrist")
+    scene += bulb_slot(lw_bulb, lw_angle, "_left_wrist")
+    for slot_id, arc in zip((rw_left, rw_right), ARCS, strict=True):
+        scene += arc_slot(slot_id, *arc, angle=rw_angle, option="_right_wrist")
+    scene += big_slot(rw_big, rw_angle, "_right_wrist")
+    scene += bulb_slot(rw_bulb, rw_angle, "_right_wrist")
+    for slot_id, arc in zip((lw_left, lw_right), ARCS, strict=True):
+        scene += arc_slot(slot_id, *arc, angle=lw_angle, option="_left_wrist")
     lines = ['<?xml version="1.0" encoding="utf-8"?>', f"<!-- {GENERATED} -->",
              f'<WatchFace width="{SIZE}" height="{SIZE}">',
              '    <Metadata key="CLOCK_TYPE" value="DIGITAL" />',
@@ -1328,11 +1308,13 @@ def box_area(name, x, y, w, h, angle, corner) -> Area:
     return Area(name, inside)
 
 
-def band_area(name, start, end) -> Area:
-    """A BoundingArc touch band, ARC_THICKNESS from the edge: its round ends may reach a cap's width past its angles
-    (inside() counts them) or stop short of them (holds() keeps clear of them)."""
-    r0, r1, cap = C - ARC_THICKNESS, C, arc_cap()
-    ends = [polar(d, C - ARC_THICKNESS / 2) for d in (start, end)]
+def band_area(name, start, end, pad=0) -> Area:
+    """A BoundingArc touch / editor band of outer diameter ARC_BOUND_SIZE and width ARC_THICKNESS, with round caps
+    extending outside [start, end] (as Wear OS 7 draws them). pad inflates the band (e.g. by EDITOR_OUTLINE)."""
+    r1 = ARC_BOUND_SIZE / 2
+    r0 = r1 - ARC_THICKNESS
+    cap_r = ARC_THICKNESS / 2
+    ends = [polar(d, r1 - cap_r) for d in (start, end)]
 
     def angle_in(p, lo, hi):
         d = math.degrees(math.atan2(p[0] - C, C - p[1]))
@@ -1340,47 +1322,56 @@ def band_area(name, start, end) -> Area:
 
     def inside(p):
         r = math.hypot(p[0] - C, p[1] - C)
-        if any(math.hypot(p[0] - e[0], p[1] - e[1]) < ARC_THICKNESS / 2 - Area.EPSILON for e in ends):
+        if any(math.hypot(p[0] - e[0], p[1] - e[1]) < cap_r + pad - Area.EPSILON for e in ends):
             return True
-        return r0 + Area.EPSILON < r < r1 - Area.EPSILON and angle_in(p, start, end)
+        return r0 - pad + Area.EPSILON < r < r1 + pad - Area.EPSILON and angle_in(p, start, end)
 
     def holds(p):
-        return r0 <= math.hypot(p[0] - C, p[1] - C) <= r1 and angle_in(p, start + cap, end - cap)
+        r = math.hypot(p[0] - C, p[1] - C)
+        if any(math.hypot(p[0] - e[0], p[1] - e[1]) <= cap_r for e in ends):
+            return True
+        return r0 <= r <= r1 and angle_in(p, start, end)
     return Area(name, inside, holds)
 
 
 def check_layout(xml: str):
     """The rules the orientations must keep (exits when one breaks):
     - every part's geometry is whole pixels (WFF types it as integers: "'24.3' is not a valid value for 'integer'");
-    - in each orientation, no enabled slot's touch area reaches another enabled slot's drawing, so a tap on what a slot
-      shows opens that slot;
-    - a side arc's touch band, which clips its drawing, holds all of it in every orientation."""
+    - the arc BoundingArc editor outlines stay inside the circular screen (outer radius + EDITOR_OUTLINE <= C);
+    - in each orientation, no enabled slot's touch area (or editor outline) reaches another enabled slot's drawing, so a
+      tap on what a slot shows opens that slot and editor outlines stay cleanly separated;
+    - each side arc's BoundingArc, which clips its drawing, holds all of it."""
     errors = []
     for m in re.finditer(r"<(Part\w+|Group|ComplicationSlot|BoundingRoundBox|BoundingOval|Ellipse|Rectangle)\b([^>]*)>", xml):
         for key, value in re.findall(r'\b(x|y|width|height)="([^"]*)"', m.group(2)):
             if not re.fullmatch(r"-?\d+", value):
                 errors.append(f"<{m.group(1)}> {key}=\"{value}\" is not a whole number")
+    if ARC_BOUND_SIZE / 2 + EDITOR_OUTLINE > C:
+        errors.append(f"BoundingArc editor outline ({ARC_BOUND_SIZE / 2 + EDITOR_OUTLINE} px) exceeds screen radius ({C} px)")
     w, h, s = SLOT["width"], SLOT["height"], BULB["size"]
     text_height = SLOT_TEXT["y"] + SLOT_TEXT["height"]
-    for option, angle, big, bulb in TILTS:
+    for option, angle, big, bulb, left, right in TILTS:
         x, y = turned(SLOT["x"], SLOT["y"], w, h, angle)
         bx, by = turned(BULB["cx"] - s / 2, BULB["cy"] - s / 2, s, s, angle)
-        # What each slot draws: the weather slot's title and text boxes, the circle's disc, the arcs' text, track, icon.
-        weather = [turn_point((x + u, y + v), angle, x + w / 2, y + h / 2) for u in arange(0, w, 2) for v in arange(0, text_height, 2)]
+        # What each slot draws: the weather slot's rounded pill (clipped by BoundingRoundBox), the circle's disc,
+        # and the arcs' text, track, icon.
+        weather_box = box_area(f"weather {big}", x, y, w, h, angle, h / 2)
+        weather = [p for u in arange(0, w, 2) for v in arange(0, text_height, 2)
+                   if weather_box.inside(p := turn_point((x + u, y + v), angle, x + w / 2, y + h / 2))]
         disc = [(bx + s / 2 + r * math.sin(math.radians(d)), by + s / 2 - r * math.cos(math.radians(d)))
                 for r in arange(0, s / 2, 2) for d in arange(0, 360, 1)]
         drawn = {f"weather {big}": weather, f"circle {bulb}": disc}
-        areas = [box_area(f"weather {big}", x, y, w, h, angle, h / 2), box_area(f"circle {bulb}", bx, by, s, s, angle, s / 2)]
-        for slot_id, start, end, side, *_ in ARCS:
+        areas = [weather_box, box_area(f"circle {bulb}", bx, by, s, s, angle, s / 2)]
+        for start, end, side, *_ in ARCS:
             drawn[f"{side} arc"] = [turn_point(p, angle) for p in arc_points(start, end)]
-            areas.append(band_area(f"{side} arc", *arc_band(start, end)))
+            areas.append(band_area(f"{side} arc", *arc_band(start, end, angle), pad=2 * EDITOR_OUTLINE))
         for area in areas:
             for name, points in drawn.items():
                 if name == area.name:
                     if area.holds and not all(area.holds(p) for p in points):
                         errors.append(f"{option}: the {name}'s band clips its drawing")
                 elif any(area.inside(p) for p in points):
-                    errors.append(f"{option}: the {area.name}'s touch area reaches the {name}'s drawing")
+                    errors.append(f"{option}: the {area.name}'s touch/outline area reaches the {name}'s drawing")
     if errors:
         raise SystemExit("The layout breaks its rules:\n  " + "\n  ".join(errors))
 
@@ -1430,8 +1421,9 @@ def generate(words_path: Path) -> dict:
 
 
 SAMPLE_DATE = ("Thu", "Oct 8")  # the date's day and the rest, in place of the watch's (in its language)
-SAMPLE = {2: ("", "5,910"), **{big: ("Berlin", "RAIN · Until 18:00") for _, _, big, _ in TILTS},
-          **{bulb: ("", "18:42") for _, _, _, bulb in TILTS}}
+SAMPLE = {**{left: ("", "5,910") for _, _, _, _, left, _ in TILTS},
+          **{big: ("Berlin", "RAIN · Until 18:00") for _, _, big, *_ in TILTS},
+          **{bulb: ("", "18:42") for _, _, _, bulb, *_ in TILTS}}
 
 
 def pin(xml: str, spec: str) -> str:

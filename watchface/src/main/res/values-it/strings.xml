@@ -29,7 +29,6 @@
     <string name="background_plum">Prugna</string>
     <string name="orientation_setting">Orientamento</string>
     <string name="orientation_left_wrist">Polso sinistro</string>
-    <string name="orientation_straight">Dritto</string>
     <string name="orientation_right_wrist">Polso destro</string>
     <string name="ambient_setting">Sempre attivo</string>
     <string name="ambient_light">Leggero</string>

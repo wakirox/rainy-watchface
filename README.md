@@ -12,7 +12,7 @@ A Wear OS watch face that tells the time in words and answers one question: will
   watch's 12/24-hour setting.
 - The rain answer under the time: from the [Rainy](https://play.google.com/store/apps/details?id=app.wakirox.rainy)
   app's complication when it's installed ("London · DRY · Until 23:00"), from the watch's own weather otherwise.
-- Tilted for the left or the right wrist, or straight.
+- Tilted for the left or the right wrist.
 - Two arcs for any complication (steps and battery by default) and a circle (sunrise / sunset by default).
 - Ten text colours and ten backgrounds; always-on is black, light or bold.
 

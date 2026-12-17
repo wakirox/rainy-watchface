@@ -29,7 +29,6 @@
     <string name="background_plum">आलूबुखारा</string>
     <string name="orientation_setting">दिशा</string>
     <string name="orientation_left_wrist">बायाँ हाथ</string>
-    <string name="orientation_straight">सीधा</string>
     <string name="orientation_right_wrist">दायाँ हाथ</string>
     <string name="ambient_setting">हमेशा चालू</string>
     <string name="ambient_light">पतला</string>

@@ -29,7 +29,6 @@
     <string name="background_plum">Pflaume</string>
     <string name="orientation_setting">Ausrichtung</string>
     <string name="orientation_left_wrist">Linkes Handgelenk</string>
-    <string name="orientation_straight">Gerade</string>
     <string name="orientation_right_wrist">Rechtes Handgelenk</string>
     <string name="ambient_setting">Always-on</string>
     <string name="ambient_light">Leicht</string>
