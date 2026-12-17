@@ -28,6 +28,11 @@
     <string name="background_wildflower">Wildflower</string>
     <string name="background_midnight">Midnight</string>
     <string name="background_plum">Plum</string>
+    <string name="shade_setting">Shade</string>
+    <string name="shade_subtle">Subtle</string>
+    <string name="shade_deep">Deep</string>
+    <string name="shade_medium">Medium</string>
+    <string name="shade_bright">Bright</string>
     <string name="orientation_setting">Orientation</string>
     <string name="orientation_left_wrist">Left wrist</string>
     <string name="orientation_right_wrist">Right wrist</string>

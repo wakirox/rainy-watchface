@@ -28,6 +28,12 @@
             <ColorOption id="midnight" displayName="background_midnight" colors="#FF2B4480" />
             <ColorOption id="plum" displayName="background_plum" colors="#FF5E347B" />
         </ColorConfiguration>
+        <ListConfiguration id="backgroundShade" displayName="shade_setting" defaultValue="deep">
+            <ListOption id="subtle" displayName="shade_subtle" />
+            <ListOption id="deep" displayName="shade_deep" />
+            <ListOption id="medium" displayName="shade_medium" />
+            <ListOption id="bright" displayName="shade_bright" />
+        </ListConfiguration>
         <ListConfiguration id="ambientStyle" displayName="ambient_setting" defaultValue="light">
             <ListOption id="light" displayName="ambient_light" />
             <ListOption id="bold" displayName="ambient_bold" />
@@ -38,12 +44,15 @@
         </ListConfiguration>
     </UserConfigurations>
     <Scene backgroundColor="#FF000000">
-        <PartDraw x="0" y="0" width="450" height="450">
-                <Rectangle x="0" y="0" width="450" height="450">
-                    <Fill color="[CONFIGURATION.background.0]" />
-                </Rectangle>
-                <Variant mode="AMBIENT" target="alpha" value="0" />
-        </PartDraw>
+        <Group name="active_background" x="0" y="0" width="450" height="450">
+            <Transform target="alpha" value="([CONFIGURATION.backgroundShade] == &quot;subtle&quot;) ? 84 : (([CONFIGURATION.backgroundShade] == &quot;deep&quot;) ? 115 : (([CONFIGURATION.backgroundShade] == &quot;medium&quot;) ? 166 : (255)))" />
+            <PartDraw name="active_background_fill" x="0" y="0" width="450" height="450">
+                    <Rectangle x="0" y="0" width="450" height="450">
+                        <Fill color="[CONFIGURATION.background.0]" />
+                    </Rectangle>
+                    <Variant mode="AMBIENT" target="alpha" value="0" />
+            </PartDraw>
+        </Group>
         <Group name="weather_rule" x="0" y="0" width="1" height="1">
             <Group name="weather_known" x="0" y="0" width="1" height="1">
                 <Transform target="angle" value="[WEATHER.HOURS.1.IS_AVAILABLE] ? ([WEATHER.HOURS.2.IS_AVAILABLE] ? ([WEATHER.HOURS.3.IS_AVAILABLE] ? ([WEATHER.HOURS.4.IS_AVAILABLE] ? ([WEATHER.HOURS.5.IS_AVAILABLE] ? ([WEATHER.HOURS.6.IS_AVAILABLE] ? ([WEATHER.HOURS.7.IS_AVAILABLE] ? ([WEATHER.HOURS.8.IS_AVAILABLE] ? ([WEATHER.HOURS.9.IS_AVAILABLE] ? ([WEATHER.HOURS.10.IS_AVAILABLE] ? ([WEATHER.HOURS.11.IS_AVAILABLE] ? (12) : 11) : 10) : 9) : 8) : 7) : 6) : 5) : 4) : 3) : 2) : 1" />
@@ -445,12 +454,15 @@
                                 <Fill color="#FF000000" />
                             </Rectangle>
                         </PartDraw>
-                        <PartDraw name="ambient_cover_tint" x="0" y="80" width="450" height="156">
-                            <Rectangle x="0" y="0" width="450" height="156">
-                                <Fill color="[CONFIGURATION.background.0]" />
-                            </Rectangle>
-                            <Variant mode="AMBIENT" target="alpha" value="0" />
-                        </PartDraw>
+                        <Group name="ambient_cover_tint_shade" x="0" y="80" width="450" height="156">
+                            <Transform target="alpha" value="([CONFIGURATION.backgroundShade] == &quot;subtle&quot;) ? 84 : (([CONFIGURATION.backgroundShade] == &quot;deep&quot;) ? 115 : (([CONFIGURATION.backgroundShade] == &quot;medium&quot;) ? 166 : (255)))" />
+                            <PartDraw name="ambient_cover_tint" x="0" y="0" width="450" height="156">
+                                <Rectangle x="0" y="0" width="450" height="156">
+                                    <Fill color="[CONFIGURATION.background.0]" />
+                                </Rectangle>
+                                <Variant mode="AMBIENT" target="alpha" value="0" />
+                            </PartDraw>
+                        </Group>
                         <Condition>
                             <Expressions>
                                 <Expression name="lang_it"><![CDATA[subText([LANGUAGE_LOCALE_NAME], 0, 2) == "it"]]></Expression>
@@ -973,21 +985,21 @@
                         <Expression name="titled"><![CDATA[textLength([COMPLICATION.TITLE]) > 0]]></Expression>
                     </Expressions>
                     <Compare expression="titled">
-                        <PartText x="14" y="11" width="72" height="24">
-                            <Text align="CENTER" maxLines="1" isAutoSize="TRUE" ellipsis="TRUE">
-                                <Font family="rainy_filler" size="18.2" color="[CONFIGURATION.themeColor.1]"><Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TITLE]" /></Template></Font>
+                        <PartText x="16" y="17" width="68" height="24">
+                            <Text align="CENTER" verticalAlign="CENTER" maxLines="1" isAutoSize="TRUE" ellipsis="TRUE">
+                                <Font family="rainy_filler" size="18" color="[CONFIGURATION.themeColor.1]"><Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TITLE]" /></Template></Font>
                             </Text>
                         </PartText>
                     </Compare>
                     <Default>
-                        <PartImage x="40" y="12" width="21" height="21" tintColor="[CONFIGURATION.themeColor.1]">
+                        <PartImage x="39" y="18" width="22" height="22" tintColor="[CONFIGURATION.themeColor.1]">
                             <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
                         </PartImage>
                     </Default>
                 </Condition>
-                <PartText x="14" y="35" width="72" height="36">
-                    <Text align="CENTER" maxLines="1" isAutoSize="TRUE" ellipsis="TRUE">
-                        <Font family="rainy_time" size="24.3" color="[CONFIGURATION.themeColor.0]"><Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                <PartText x="8" y="44" width="84" height="36">
+                    <Text align="CENTER" verticalAlign="CENTER" maxLines="1" isAutoSize="TRUE" ellipsis="TRUE">
+                        <Font family="rainy_time" size="24" color="[CONFIGURATION.themeColor.0]"><Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
                     </Text>
                 </PartText>
             </Complication>
@@ -1483,21 +1495,21 @@
                         <Expression name="titled"><![CDATA[textLength([COMPLICATION.TITLE]) > 0]]></Expression>
                     </Expressions>
                     <Compare expression="titled">
-                        <PartText x="14" y="11" width="72" height="24">
-                            <Text align="CENTER" maxLines="1" isAutoSize="TRUE" ellipsis="TRUE">
-                                <Font family="rainy_filler" size="18.2" color="[CONFIGURATION.themeColor.1]"><Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TITLE]" /></Template></Font>
+                        <PartText x="16" y="17" width="68" height="24">
+                            <Text align="CENTER" verticalAlign="CENTER" maxLines="1" isAutoSize="TRUE" ellipsis="TRUE">
+                                <Font family="rainy_filler" size="18" color="[CONFIGURATION.themeColor.1]"><Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TITLE]" /></Template></Font>
                             </Text>
                         </PartText>
                     </Compare>
                     <Default>
-                        <PartImage x="40" y="12" width="21" height="21" tintColor="[CONFIGURATION.themeColor.1]">
+                        <PartImage x="39" y="18" width="22" height="22" tintColor="[CONFIGURATION.themeColor.1]">
                             <Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]" />
                         </PartImage>
                     </Default>
                 </Condition>
-                <PartText x="14" y="35" width="72" height="36">
-                    <Text align="CENTER" maxLines="1" isAutoSize="TRUE" ellipsis="TRUE">
-                        <Font family="rainy_time" size="24.3" color="[CONFIGURATION.themeColor.0]"><Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
+                <PartText x="8" y="44" width="84" height="36">
+                    <Text align="CENTER" verticalAlign="CENTER" maxLines="1" isAutoSize="TRUE" ellipsis="TRUE">
+                        <Font family="rainy_time" size="24" color="[CONFIGURATION.themeColor.0]"><Template><![CDATA[%s]]><Parameter expression="[COMPLICATION.TEXT]" /></Template></Font>
                     </Text>
                 </PartText>
             </Complication>

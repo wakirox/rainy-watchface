@@ -141,6 +141,16 @@ BACKGROUNDS = [
 ]
 DEFAULT_BACKGROUND = "midnight"
 ACTIVE_BACKGROUND = f"[CONFIGURATION.{BACKGROUND_SETTING}.0]"
+# How dark the active background is: alpha over the Scene's black, so any background colour can be dialled from
+# near-black ink to the full Tone 30 colour (HCT tones ~7.5, ~12, ~18.5, 30 across all nine colours).
+SHADE_SETTING = "backgroundShade"
+BACKGROUND_SHADES = [
+    ("subtle", 84),
+    ("deep", 115),
+    ("medium", 166),
+    ("bright", 255),
+]
+DEFAULT_SHADE = "deep"
 
 # Layout on the 450 x 450 canvas (the runtime scales it to the screen).
 SIZE = 450
@@ -203,11 +213,9 @@ ARCS = [
 # use all 8 for weather, circle, left arc and right arc).
 DATE_ARC = (318, 402)
 # The round slot ("bulb") under the big one, between the side arcs (they leave 6 o'clock free, 132-228 degrees,
-# for it): sunrise / sunset by default. Its inner layout is drawn for BULB_DESIGN px and scaled to the circle.
-# A filled circle in the rain colour at background_alpha (out of 255), hidden in ambient (a lit disc on an always-on
-# screen); padding keeps the contents off its edge.
-BULB = dict(cx=C, cy=366, size=100, padding=3, background_alpha=56)
-BULB_DESIGN = 62
+# for it): sunrise / sunset by default. A filled circle in the rain colour at background_alpha (out of 255), hidden in
+# ambient (a lit disc on an always-on screen).
+BULB = dict(cx=C, cy=366, size=100, background_alpha=56)
 # The orientation setting: how far the face turns, clockwise, around its centre. On the left wrist (the default) a
 # forearm on a keyboard or a wheel points the watch's 3 o'clock away from you, so the face turns clockwise to stand
 # upright; the right wrist mirrors it. Slot positions are fixed when the face loads, so each orientation has its own
@@ -253,6 +261,15 @@ BACKGROUND_NAMES = {  # the setting, then BACKGROUNDS in order
     "de": ["Hintergrund", "Schwarz", "Bordeaux", "Magenta", "Ton", "Oliv", "Sukkulente", "Kiefer", "Kornblume", "Mitternacht", "Pflaume"],
     "ro": ["Fundal", "Negru", "Vișiniu", "Magenta", "Argilă", "Măsliniu", "Suculentă", "Pin", "Albăstrea", "Miez de noapte", "Prună"],
     "hi": ["पृष्ठभूमि", "काला", "बरगंडी", "मैजेंटा", "मिट्टी", "ज़ैतूनी", "सक्यूलेंट", "चीड़", "जंगली फूल", "आधी रात", "आलूबुखारा"],
+}
+SHADE_NAMES = {  # the setting, then BACKGROUND_SHADES in order
+    "en": ["Shade", "Subtle", "Deep", "Medium", "Bright"],
+    "it": ["Intensità", "Tenue", "Scuro", "Medio", "Vivace"],
+    "fr": ["Intensité", "Subtil", "Profond", "Moyen", "Vif"],
+    "es": ["Intensidad", "Sutil", "Oscuro", "Medio", "Vivo"],
+    "de": ["Intensität", "Dezent", "Dunkel", "Mittel", "Kräftig"],
+    "ro": ["Intensitate", "Subtil", "Închis", "Mediu", "Viu"],
+    "hi": ["गहराई", "हल्का", "गहरा", "मध्यम", "चमकीला"],
 }
 AMBIENT_NAMES = {
     "en": ["Always-on", "Light", "Bold"],
@@ -593,12 +610,14 @@ def ambient_clock(all_words: dict, cmap, measure: Measure) -> list:
     top, height = TIME["y"], 2 * TIME["line_height"]
     cover = tag("PartDraw", dict(name="ambient_cover", x=0, y=top, width=SIZE, height=height),
                 tag("Rectangle", dict(x=0, y=0, width=SIZE, height=height), tag("Fill", dict(color=BACKGROUND), None, 6), 5), 4)
-    # Over the black, the active background, gone in ambient: while the screen wakes, this Group fades out as the
-    # background fades in, and the band blends like the background around it (a black band alone shows as a dark
-    # stripe across the time for a moment).
-    tint = tag("Rectangle", dict(x=0, y=0, width=SIZE, height=height), tag("Fill", dict(color=ACTIVE_BACKGROUND), None, 6), 5)
-    tint += tag("Variant", dict(mode="AMBIENT", target="alpha", value="0"), None, 5)
-    cover += tag("PartDraw", dict(name="ambient_cover_tint", x=0, y=top, width=SIZE, height=height), tint, 4)
+    # Over the black, the active background (at the chosen shade), gone in ambient: while the screen wakes, this Group
+    # fades out as the background fades in, and the band blends like the background around it (a black band alone shows
+    # as a dark stripe across the time for a moment).
+    tint_part = tag("PartDraw", dict(name="ambient_cover_tint", x=0, y=0, width=SIZE, height=height),
+                    tag("Rectangle", dict(x=0, y=0, width=SIZE, height=height), tag("Fill", dict(color=ACTIVE_BACKGROUND), None, 7), 6)
+                    + tag("Variant", dict(mode="AMBIENT", target="alpha", value="0"), None, 6), 5)
+    cover += tag("Group", dict(name="ambient_cover_tint_shade", x=0, y=top, width=SIZE, height=height),
+                 tag("Transform", dict(target="alpha", value=shade_expression()), None, 5) + tint_part, 4)
     light = tag("Group", dict(name="ambient_time", x=0, y=0, width=SIZE, height=SIZE, alpha=0),
                 [*tag("Variant", dict(mode="AMBIENT", target="alpha", value="255"), None, 4), *cover, *clock(all_words, cmap, measure, light=True, indent=4)], 3)
     # An option can't be empty: Bold gets an empty Group.
@@ -1076,30 +1095,22 @@ def bulb_slot(slot_id, angle, option) -> list:
     disc += tag("Variant", dict(mode="AMBIENT", target="alpha", value="0"), None, 4)
     background = tag("PartDraw", dict(x=0, y=0, width=s, height=s, alpha=BULB["background_alpha"]), disc, 3)
 
-    # The inner layout below is drawn for a BULB_DESIGN px circle, scaled by k into this one (inside its padding).
-    k = (s - 2 * BULB["padding"]) / BULB_DESIGN
-    inset = (s - BULB_DESIGN * k) / 2
-
-    # The texts keep `side` px (of BULB_DESIGN) from the circle's edge, and the value sits on the circle's middle,
-    # where it is widest: "18:42" keeps about 10 px clear of the edge.
-    side = 7
-
-    def text(expr, size, y, h, voice, indent=3):
-        f = tag("Font", dict(family=TIME_FONT if voice == "time" else FILLER_FONT, size=fmt(size * k), color=CITY if voice == "time" else FILLER),
+    # Inner layout centred vertically inside the 100 px disc: 22 px icon or 18 px title above (y 18..40), 24 px value
+    # across the wide middle chord (y 44..80, 84 px wide so 6-char times like "6:32PM" stay crisp instead of shrinking).
+    def text(expr, size, x_pad, y, h, voice, indent=3):
+        f = tag("Font", dict(family=TIME_FONT if voice == "time" else FILLER_FONT, size=fmt(size), color=CITY if voice == "time" else FILLER),
                 f'<Template>{cdata("%s")}<Parameter expression="{expr}" /></Template>', indent + 2)
-        # WFF types a part's geometry as integers: round the edges, keeping the text centred in the circle.
-        left = round(inset + side * k)
-        return tag("PartText", dict(x=left, y=round(inset + y * k), width=s - 2 * left, height=round(h * k)),
-                   tag("Text", dict(align="CENTER", maxLines="1", isAutoSize="TRUE", ellipsis="TRUE"), f, indent + 1), indent)
+        return tag("PartText", dict(x=x_pad, y=y, width=s - 2 * x_pad, height=h),
+                   tag("Text", dict(align="CENTER", verticalAlign="CENTER", maxLines="1", isAutoSize="TRUE", ellipsis="TRUE"), f, indent + 1), indent)
 
     # Above the text: the title, or the provider's icon when it sends none (sunrise / sunset sends the time and a sun).
-    icon_size = round(14 * k)
-    icon = tag("PartImage", dict(x=round((s - icon_size) / 2), y=round(inset + 6 * k), width=icon_size, height=icon_size, tintColor=FILLER),
+    icon_size = 22
+    icon = tag("PartImage", dict(x=(s - icon_size) // 2, y=18, width=icon_size, height=icon_size, tintColor=FILLER),
                tag("Image", dict(resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"), None, 6), 5)
     top = tag("Expressions", {}, tag("Expression", dict(name="titled"), cdata("textLength([COMPLICATION.TITLE]) > 0"), 5), 4)
-    top += tag("Compare", dict(expression="titled"), text("[COMPLICATION.TITLE]", 12, 5, 16, "filler", 5), 4)
+    top += tag("Compare", dict(expression="titled"), text("[COMPLICATION.TITLE]", 18, 16, 17, 24, "filler", 5), 4)
     top += tag("Default", {}, icon, 4)
-    short = background + tag("Condition", {}, top, 3) + text("[COMPLICATION.TEXT]", 16, 21, 24, "time")
+    short = background + tag("Condition", {}, top, 3) + text("[COMPLICATION.TEXT]", 24, 8, 44, 36, "time")
     body += tag("Complication", dict(type="SHORT_TEXT"), short, 2)
     body += tag("Complication", dict(type="MONOCHROMATIC_IMAGE"), background + tag("PartImage", dict(x=round(s * 0.2), y=round(s * 0.2), width=round(s * 0.6), height=round(s * 0.6), tintColor=CITY),
                                                                              tag("Image", dict(resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"), None, 4), 3), 2)
@@ -1117,6 +1128,8 @@ def user_configurations() -> list:
     setting = tag("ColorConfiguration", dict(id=COLOR_SETTING, displayName="color_setting", defaultValue=PALETTES[0][0]), options, 2)
     backgrounds = [tag("ColorOption", dict(id=bid, displayName=f"background_{bid}", colors=color), None, 3)[0] for bid, color in BACKGROUNDS]
     setting += tag("ColorConfiguration", dict(id=BACKGROUND_SETTING, displayName="background_setting", defaultValue=DEFAULT_BACKGROUND), backgrounds, 2)
+    shades = [tag("ListOption", dict(id=sid, displayName=f"shade_{sid}"), None, 3)[0] for sid, _ in BACKGROUND_SHADES]
+    setting += tag("ListConfiguration", dict(id=SHADE_SETTING, displayName="shade_setting", defaultValue=DEFAULT_SHADE), shades, 2)
     ambient = [tag("ListOption", dict(id=option, displayName=f"ambient_{option}"), None, 3)[0] for option in AMBIENT_OPTIONS]
     setting += tag("ListConfiguration", dict(id=AMBIENT_SETTING, displayName="ambient_setting", defaultValue=AMBIENT_OPTIONS[0]), ambient, 2)
     # Each orientation enables its own four slots (weather, circle, left arc, right arc).
@@ -1149,11 +1162,21 @@ def tilt_expression() -> str:
     return by_orientation(lambda option, angle, *_: str(angle))
 
 
+def shade_expression() -> str:
+    *others, (_, last) = BACKGROUND_SHADES
+    expr = str(last)
+    for sid, alpha in reversed(others):
+        expr = f'([CONFIGURATION.{SHADE_SETTING}] == "{sid}") ? {alpha} : ({expr})'
+    return expr
+
+
 def active_background() -> list:
-    """The palette's dark tint behind everything, hidden in ambient, where the Scene's black shows."""
-    fill = tag("Rectangle", dict(x=0, y=0, width=SIZE, height=SIZE), tag("Fill", dict(color=ACTIVE_BACKGROUND), None, 4), 3)
-    fill += tag("Variant", dict(mode="AMBIENT", target="alpha", value="0"), None, 3)
-    return tag("PartDraw", dict(x=0, y=0, width=SIZE, height=SIZE), fill, 1)
+    """The background colour over black at the chosen shade alpha, hidden in ambient, where the Scene's black shows."""
+    fill = tag("Rectangle", dict(x=0, y=0, width=SIZE, height=SIZE), tag("Fill", dict(color=ACTIVE_BACKGROUND), None, 5), 4)
+    fill += tag("Variant", dict(mode="AMBIENT", target="alpha", value="0"), None, 4)
+    part = tag("PartDraw", dict(name="active_background_fill", x=0, y=0, width=SIZE, height=SIZE), fill, 2)
+    return tag("Group", dict(name="active_background", x=0, y=0, width=SIZE, height=SIZE),
+               tag("Transform", dict(target="alpha", value=shade_expression()), None, 2) + part, 1)
 
 
 def watchface_xml(all_words: dict, cmap, measure: Measure) -> str:
@@ -1229,6 +1252,9 @@ def strings_xml(lang: str) -> str:
     background, *backgrounds = BACKGROUND_NAMES[lang]
     names["background_setting"] = background
     names.update({f"background_{bid}": name for (bid, _), name in zip(BACKGROUNDS, backgrounds, strict=True)})
+    shade, *shades = SHADE_NAMES[lang]
+    names["shade_setting"] = shade
+    names.update({f"shade_{sid}": name for (sid, _), name in zip(BACKGROUND_SHADES, shades, strict=True)})
     tilt, *tilts = TILT_NAMES[lang]
     names["orientation_setting"] = tilt
     names.update({f"orientation_{option}": name for (option, *_), name in zip(TILTS, tilts, strict=True)})

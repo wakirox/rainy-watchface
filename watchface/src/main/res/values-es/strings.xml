@@ -27,6 +27,11 @@
     <string name="background_wildflower">Aciano</string>
     <string name="background_midnight">Medianoche</string>
     <string name="background_plum">Ciruela</string>
+    <string name="shade_setting">Intensidad</string>
+    <string name="shade_subtle">Sutil</string>
+    <string name="shade_deep">Oscuro</string>
+    <string name="shade_medium">Medio</string>
+    <string name="shade_bright">Vivo</string>
     <string name="orientation_setting">Orientación</string>
     <string name="orientation_left_wrist">Muñeca izquierda</string>
     <string name="orientation_right_wrist">Muñeca derecha</string>

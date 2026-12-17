@@ -27,6 +27,11 @@
     <string name="background_wildflower">जंगली फूल</string>
     <string name="background_midnight">आधी रात</string>
     <string name="background_plum">आलूबुखारा</string>
+    <string name="shade_setting">गहराई</string>
+    <string name="shade_subtle">हल्का</string>
+    <string name="shade_deep">गहरा</string>
+    <string name="shade_medium">मध्यम</string>
+    <string name="shade_bright">चमकीला</string>
     <string name="orientation_setting">दिशा</string>
     <string name="orientation_left_wrist">बायाँ हाथ</string>
     <string name="orientation_right_wrist">दायाँ हाथ</string>

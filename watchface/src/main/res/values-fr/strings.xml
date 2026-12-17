@@ -27,6 +27,11 @@
     <string name="background_wildflower">Bleuet</string>
     <string name="background_midnight">Minuit</string>
     <string name="background_plum">Prune</string>
+    <string name="shade_setting">Intensité</string>
+    <string name="shade_subtle">Subtil</string>
+    <string name="shade_deep">Profond</string>
+    <string name="shade_medium">Moyen</string>
+    <string name="shade_bright">Vif</string>
     <string name="orientation_setting">Orientation</string>
     <string name="orientation_left_wrist">Poignet gauche</string>
     <string name="orientation_right_wrist">Poignet droit</string>
